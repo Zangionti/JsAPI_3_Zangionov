@@ -76,6 +76,20 @@ body {
     font-weight: bold;
 }
 
+.urgent_label {
+    display: block;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.price_block p {
+    margin: 4px 0;
+}
+
+.total_price {
+    font-weight: bold;
+}
+
 .clear_order_button {
     padding: 8px 16px;
     border: none;

@@ -22,6 +22,19 @@
         <p id="order_error" class="order_error"></p>
         <ul id="order_list" class="order_list"></ul>
         <p id="order_summary" class="order_summary"></p>
+        <label class="urgent_label">
+            <input id="urgent_checkbox" type="checkbox">
+            Срочный заказ
+        </label>
+
+        <div class="price_block">
+            <p>Первоначальная стоимость: <span id="price_initial">0.00 р</span></p>
+            <p>Скидка (<span id="discount_percent">0</span>%): <span id="discount_value">0.00 р</span></p>
+            <p>Наценка за срочность (30%): <span id="urgent_value">0.00 р</span></p>
+            <p class="total_price">Итого: <span id="total_price">0.00 р</span></p>
+            <p>Время завершения: <span id="finish_time">—</span></p>
+        </div>
+
         <button id="clear_order_button" class="clear_order_button" type="button">Очистить заказ</button>
     </main>
 
