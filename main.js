@@ -1,5 +1,6 @@
 let all_services = [];
 let collapsed_categories = [];
+let selected_ids = [];
 
 function format_duration(total_minutes) {
     const hours = Math.floor(total_minutes / 60);
@@ -30,6 +31,14 @@ function clear_status() {
     const status_block = document.getElementById('status_block');
     status_block.textContent = '';
     status_block.classList.remove('status_block_error');
+}
+
+function show_order_error(text) {
+    document.getElementById('order_error').textContent = text;
+}
+
+function clear_order_error() {
+    document.getElementById('order_error').textContent = '';
 }
 
 function group_services(services) {
@@ -69,6 +78,20 @@ function get_group_total(services) {
     return total;
 }
 
+function get_selected_services() {
+    return all_services.filter(service => selected_ids.includes(service.id));
+}
+
+function get_selected_duration() {
+    let total = 0;
+
+    for (const service of get_selected_services()) {
+        total = total + service.minutes;
+    }
+
+    return total;
+}
+
 function toggle_category(category) {
     const index = collapsed_categories.indexOf(category);
 
@@ -79,9 +102,40 @@ function toggle_category(category) {
     }
 }
 
+function toggle_service(service) {
+    const index = selected_ids.indexOf(service.id);
+
+    if (index !== -1) {
+        selected_ids.splice(index, 1);
+        clear_order_error();
+    } else {
+        if (get_selected_duration() + service.minutes > 180) {
+            show_order_error('Общая продолжительность заказа не может быть больше 180 минут');
+            return;
+        }
+
+        selected_ids.push(service.id);
+        clear_order_error();
+    }
+
+    render_services(filter_services(all_services, get_search_query()));
+    render_order();
+}
+
+function clear_order() {
+    selected_ids = [];
+    clear_order_error();
+    render_services(filter_services(all_services, get_search_query()));
+    render_order();
+}
+
 function create_service_item(service) {
     const item = document.createElement('li');
     item.className = 'service_card';
+
+    if (selected_ids.includes(service.id)) {
+        item.classList.add('service_card_selected');
+    }
 
     const title = document.createElement('h3');
     title.textContent = service.title;
@@ -98,6 +152,8 @@ function create_service_item(service) {
 
     details.append(duration, price);
     item.append(title, details);
+
+    item.addEventListener('click', () => toggle_service(service));
 
     return item;
 }
@@ -125,13 +181,35 @@ function create_category_block(group) {
 
     header.addEventListener('click', () => {
         toggle_category(group.category);
-        list.hidden = collapsed_categories.includes(group.category);
         render_services(filter_services(all_services, get_search_query()));
     });
 
     block.append(header, list);
 
     return block;
+}
+
+function render_order() {
+    const order_list = document.getElementById('order_list');
+    order_list.innerHTML = '';
+
+    const selected_services = get_selected_services();
+
+    for (const service of selected_services) {
+        const item = document.createElement('li');
+        item.textContent = service.title;
+        order_list.append(item);
+    }
+
+    const order_summary = document.getElementById('order_summary');
+
+    if (selected_services.length === 0) {
+        order_summary.textContent = 'Заказ пуст';
+        return;
+    }
+
+    order_summary.textContent = 'Услуг: ' + selected_services.length +
+        ', общее время: ' + format_duration(get_selected_duration());
 }
 
 function get_search_query() {
@@ -176,6 +254,7 @@ async function load_services() {
     try {
         all_services = await get_services();
         render_services(all_services);
+        render_order();
         clear_status();
     } catch (error) {
         show_status('Не удалось получить список услуг: ' + error.message);
@@ -184,5 +263,6 @@ async function load_services() {
 
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('search_input').addEventListener('input', handle_search);
+    document.getElementById('clear_order_button').addEventListener('click', clear_order);
     load_services();
 });
