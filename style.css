@@ -7,9 +7,35 @@ body {
     padding: 0 16px;
 }
 
+.search_input {
+    width: 100%;
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    border: 1px solid #d8c8b4;
+    background: #fffaf2;
+    font-size: 15px;
+}
+
+.category_block {
+    margin-bottom: 20px;
+}
+
+.category_header {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: #e6d6c0;
+    color: #2f2a24;
+    font: inherit;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+}
+
 .services_list {
     list-style: none;
     padding: 0;
+    margin: 10px 0 0;
 }
 
 .service_card {
@@ -18,8 +44,7 @@ body {
     margin-bottom: 10px;
 }
 
-.service_card h3,
-.service_category {
+.service_card h3 {
     margin: 0 0 4px;
 }
 
